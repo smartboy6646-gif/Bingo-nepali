@@ -56,7 +56,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 
 .gamegrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:14px;align-items:start}
 
-/* BINGO interactive header */
+/* BINGO Header (Auto-marked on row complete) */
 .bingo-head{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
 .bingo-letter{
   position:relative;
@@ -68,33 +68,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
   font-weight:1000;
   font-size:clamp(16px,3.2vw,21px);
   color:#d9e5ff;
-  cursor:default;
-  transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;
+  transition:transform .2s,background .25s,border-color .25s,box-shadow .25s;
   overflow:hidden;
 }
-.bingo-letter .tap-tag{
-  display:none;
-  position:absolute;
-  top:2px;
-  right:3px;
-  font-size:8px;
-  font-weight:900;
-  background:#271a03;
-  color:var(--gold);
-  padding:1px 4px;
-  border-radius:99px;
-  letter-spacing:.3px;
-}
-.bingo-letter.ready{
-  cursor:pointer;
-  background:linear-gradient(135deg,#ffcf5c,#e88d1e);
-  border-color:#fff5cc;
-  color:#2b1800;
-  box-shadow:0 0 18px #ffc85aaa;
-  animation:letterPulse 1s infinite alternate;
-}
-.bingo-letter.ready .tap-tag{display:block}
-.bingo-letter.ready:hover{transform:scale(1.06)}
 .bingo-letter.claimed{
   background:linear-gradient(135deg,#24c98d,#13805a);
   border-color:#9affd9;
@@ -108,22 +84,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
   background:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.85) 48%,rgba(255,255,255,.85) 52%,transparent 55%);
   pointer-events:none;
 }
-@keyframes letterPulse{
-  0%{transform:scale(1);box-shadow:0 0 8px #ffc85a77}
-  100%{transform:scale(1.07);box-shadow:0 0 22px #ffcf5cee}
+.bingo-letter.just-marked{
+  animation:letterPop .65s cubic-bezier(.18,1.5,.32,1);
+  box-shadow:0 0 24px #ffc85acc;
+  border-color:#ffe799;
 }
-
-.letter-alert{
-  padding:9px 12px;
-  border-radius:11px;
-  margin-bottom:10px;
-  text-align:center;
-  font-size:13px;
-  font-weight:800;
-  background:linear-gradient(135deg,#5a3e0a,#3c2806);
-  border:1px solid var(--gold);
-  color:#ffe394;
-  animation:pulseTurn 1.4s infinite;
+@keyframes letterPop{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.22)}
+  75%{transform:scale(.96)}
+  100%{transform:scale(1)}
 }
 
 .cardgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -138,7 +108,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
   font-size:clamp(15px,3.1vw,22px);
   font-weight:850;
   position:relative;
-  transition:transform .12s,border-color .18s,background .18s,box-shadow .18s;
+  transition:transform .12s,border-color .18s,background .18s,box-shadow .18s,opacity .18s;
   padding:0;
   cursor:default;
 }
@@ -157,6 +127,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 }
 .cell.clickable{cursor:pointer;border-color:var(--cyan);background:#283b64}
 .cell.clickable:hover{transform:scale(1.04);background:#304778}
+.cell.locked{
+  opacity:.46;
+  background:#1c2742;
+  border:1px dashed #3d4e75;
+  color:#8d9ec2;
+  cursor:not-allowed;
+}
 .cell.pending{
   cursor:pointer;
   background:linear-gradient(135deg,#ffb938,#d97b16);
@@ -167,9 +144,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
   z-index:2;
 }
 .cell.pending .pending-tag{display:block}
+.cell.pending.shake-warn{
+  animation:shakeWarn .45s ease-in-out !important;
+  box-shadow:0 0 28px #ff657d,0 0 12px #fff2bf !important;
+  border-color:#ff8fa0 !important;
+}
 @keyframes pendingPulse{
   0%{transform:scale(1);box-shadow:0 0 6px #ffb93866}
   100%{transform:scale(1.06);box-shadow:0 0 20px #ffd266ee}
+}
+@keyframes shakeWarn{
+  0%,100%{transform:translateX(0) scale(1.08)}
+  20%{transform:translateX(-6px) scale(1.1)}
+  40%{transform:translateX(6px) scale(1.1)}
+  60%{transform:translateX(-5px) scale(1.08)}
+  80%{transform:translateX(5px) scale(1.08)}
 }
 .cell.marked{
   background:linear-gradient(135deg,#1eaf81,#138663);
@@ -192,7 +181,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 .drawbtn:disabled{opacity:.4}
 .turn-banner{padding:12px;border-radius:12px;text-align:center;font-weight:800;font-size:14px;margin-bottom:12px;background:#1b2a4a;border:1px solid var(--blue);color:var(--cyan)}
 .turn-banner.my-turn{background:linear-gradient(135deg,#1b523f,#12382b);border-color:var(--green);color:#66ffd1;animation:pulseTurn 2s infinite}
-.turn-banner.pending-alert{background:linear-gradient(135deg,#4f350d,#342207);border-color:var(--gold);color:#ffdf82;animation:pulseTurn 1.5s infinite}
+.turn-banner.pending-alert{background:linear-gradient(135deg,#5a330a,#341d05);border-color:var(--gold);color:#ffdf82;animation:pulseTurn 1.4s infinite}
 @keyframes pulseTurn{0%{box-shadow:0 0 0 0 #25c58a55}70%{box-shadow:0 0 0 10px #25c58a00}100%{box-shadow:0 0 0 0 #25c58a00}}
 
 .history{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px;justify-content:center}
@@ -207,6 +196,65 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 .foot{text-align:center;color:#7584a6;font-size:11px;margin:20px 0}
 .smallbtn{padding:9px 11px;border-radius:10px;background:#263555;color:#fff;font-size:12px;font-weight:700}
 .smallbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Row Complete BINGO Popup */
+.bingo-popup-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(5,9,20,.42);
+  display:grid;
+  place-items:center;
+  padding:16px;
+  z-index:95;
+  animation:fadeIn .18s ease;
+  cursor:pointer;
+}
+.bingo-popup-card{
+  background:radial-gradient(circle at top,#385622,#142544 65%,#0e172c 100%);
+  border:2px solid var(--gold);
+  border-radius:24px;
+  padding:22px 28px;
+  text-align:center;
+  max-width:340px;
+  width:100%;
+  box-shadow:0 20px 55px #000b,0 0 40px #ffc85a66;
+  animation:popIn .32s cubic-bezier(.18,1.45,.32,1);
+}
+.popup-letters{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.popup-ltr{
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#ffd666,#e58e20);
+  border:2px solid #fff7d6;
+  color:#2b1900;
+  font-size:32px;
+  font-weight:1000;
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 24px #ffc85aaa;
+}
+.bingo-popup-card h3{
+  margin:0 0 4px;
+  font-size:20px;
+  color:var(--gold);
+  letter-spacing:.6px;
+}
+.bingo-popup-card p{
+  margin:0;
+  font-size:13px;
+  color:#e8f1ff;
+}
+.bingo-popup-hint{
+  margin-top:8px !important;
+  font-size:11px !important;
+  color:#9eb3db !important;
+}
 
 /* Modals & Win Effect */
 #fxCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
@@ -299,13 +347,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 
 <section id="setupScreen" class="panel setup">
  <h2>🎯 Join the Bingo Room</h2>
- <p class="sub">11-round continuous match! Complete 5 lines and tap <b>B → I → N → G → O</b> to win each round.</p>
+ <p class="sub">11-round match! Tap opponent's picked number first before choosing yours. Each completed line pops up & auto-marks <b>B-I-N-G-O</b>.</p>
 
  <label class="field">
   <span>Game Mode</span>
   <select id="gameModeSelect">
-   <option value="battle">⚔️ 1v1 Battle Mode (2 Players · 1-25 · Manual Mark · 5 Lines · 11 Rounds)</option>
-   <option value="classic">🎲 Classic 75-Ball Mode (2–4 Players · Host Draws · Manual Mark · 5 Lines · 11 Rounds)</option>
+   <option value="battle">⚔️ 1v1 Battle Mode (2 Players · 1-25 · 5 Lines · 11 Rounds)</option>
+   <option value="classic">🎲 Classic 75-Ball Mode (2–4 Players · Host Draws · 5 Lines · 11 Rounds)</option>
   </select>
  </label>
 
@@ -348,23 +396,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
  <div class="gamegrid">
   <div class="panel">
    <div class="topbar"><h2 style="margin:0">Your Bingo Card</h2><span class="pill" id="myName">PLAYER</span></div>
-   <p class="sub" id="cardSubText" style="margin:6px 0 11px">Tap glowing numbers to mark them, then tap B-I-N-G-O as each line finishes.</p>
-
-   <div id="letterAlert" class="letter-alert hidden"></div>
+   <p class="sub" id="cardSubText" style="margin:6px 0 11px">Tap glowing numbers first. Completed lines automatically pop up & mark B-I-N-G-O!</p>
 
    <div class="bingo-head" id="bingoHead">
-    <button type="button" class="bingo-letter" data-idx="0">B<span class="tap-tag">TAP</span></button>
-    <button type="button" class="bingo-letter" data-idx="1">I<span class="tap-tag">TAP</span></button>
-    <button type="button" class="bingo-letter" data-idx="2">N<span class="tap-tag">TAP</span></button>
-    <button type="button" class="bingo-letter" data-idx="3">G<span class="tap-tag">TAP</span></button>
-    <button type="button" class="bingo-letter" data-idx="4">O<span class="tap-tag">TAP</span></button>
+    <div class="bingo-letter" data-idx="0">B</div>
+    <div class="bingo-letter" data-idx="1">I</div>
+    <div class="bingo-letter" data-idx="2">N</div>
+    <div class="bingo-letter" data-idx="3">G</div>
+    <div class="bingo-letter" data-idx="4">O</div>
    </div>
 
    <div class="cardgrid" id="myCard"></div>
 
    <div class="stats">
     <div class="stat"><b id="bingoProgressCount">0/5</b><span>B-I-N-G-O</span></div>
-    <div class="stat"><b id="linesCount">0</b><span>ROWS READY</span></div>
+    <div class="stat"><b id="linesCount">0</b><span>LINES DONE</span></div>
     <div class="stat"><b id="markedCount">0</b><span>MARKED</span></div>
     <div class="stat"><b id="calledCount">0</b><span>CALLED</span></div>
    </div>
@@ -395,7 +441,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
   </div>
  </div>
 </section>
-<p class="foot">RONNIE BINGO · 11-Round Manual Mark B-I-N-G-O Edition</p>
+<p class="foot">RONNIE BINGO · 11-Round Auto B-I-N-G-O Popup Edition</p>
+</div>
+
+<!-- Line Complete B-I-N-G-O Popup -->
+<div id="bingoPopup" class="bingo-popup-overlay hidden">
+ <div class="bingo-popup-card">
+  <div class="popup-letters" id="bingoPopupLetters"></div>
+  <h3 id="bingoPopupTitle">BINGO!</h3>
+  <p id="bingoPopupSub"></p>
+  <p class="bingo-popup-hint">Tap anywhere to close</p>
+ </div>
 </div>
 
 <!-- Round Winner Popup -->
@@ -468,6 +524,7 @@ const state = {
   peer: null, host: false, conn: null, connections: new Map(), players: new Map(),
   myId: null, myName: "Player", roomId: "", gameMode: "battle",
   sharedSet: [], card: [], myMarked: [], myBingoCount: 0, myClaimedLines: [],
+  recentlyMarkedLetters: [],
   called: [], lastPickedBy: null, flashNum: null, flashTimer: null,
   currentTurn: null, tossWinner: null,
   started: false,
@@ -484,16 +541,18 @@ const state = {
   matchFinished: false,
   matchWinner: null,
   championModalDismissed: false,
+  pickInFlight: false,
   joined: false, rejected: false, intentionalLeave: false,
   openTimer: null, connectTimer: null, joinRetryTimer: null, reconnectTimer: null,
   nextRoundHostTimer: null, countdownInterval: null,
+  bingoPopupTimer: null, letterGlowTimer: null, pickAckTimer: null,
   soundEnabled: true
 };
 
 const COLUMNS = ["B","I","N","G","O"];
 const rangeFor = col => [col*15+1, col*15+15];
 
-/* --- Sound Effects (Web Audio, zero external files) --- */
+/* --- Sound Effects --- */
 let audioCtx = null;
 function ensureAudio(){
   if(!audioCtx){
@@ -525,10 +584,14 @@ function playTone(freq, dur = 0.12, type = "sine", vol = 0.14, delay = 0){
 }
 function sfxMark(){ playTone(560, 0.08, "triangle", 0.13); }
 function sfxPick(){ playTone(430, 0.09, "sine", 0.11); }
+function sfxLocked(){
+  playTone(210, 0.1, "square", 0.07, 0);
+  playTone(170, 0.12, "square", 0.06, 0.09);
+}
 function sfxLetter(idx){
   const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
-  playTone(notes[idx] || 660, 0.19, "triangle", 0.16);
-  if(idx === 4) playTone(1318.5, 0.28, "triangle", 0.14, 0.1);
+  playTone(notes[idx] || 660, 0.2, "triangle", 0.16);
+  playTone((notes[idx] || 660) * 1.25, 0.22, "triangle", 0.11, 0.08);
 }
 function sfxRoundWin(){
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, "triangle", 0.15, i * 0.09));
@@ -576,6 +639,7 @@ function spawnConfettiBurst(x, y, count = 48){
       shape: Math.random() > 0.45 ? "rect" : "circle"
     });
   }
+  if(!fxRaf) fxRaf = requestAnimationFrame(tickFx);
 }
 
 function tickFx(){
@@ -628,7 +692,6 @@ function startWinCelebration(isChampion = false){
       spawnConfettiBurst(w * (0.2 + Math.random() * 0.6), h * (0.18 + Math.random() * 0.32), 45);
     }, 850);
   }
-  if(!fxRaf) fxRaf = requestAnimationFrame(tickFx);
 }
 
 function stopWinCelebration(){
@@ -636,6 +699,60 @@ function stopWinCelebration(){
   if(fxRaf){ cancelAnimationFrame(fxRaf); fxRaf = null; }
   fxParticles = [];
   fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
+
+/* --- Auto-Mark B-I-N-G-O Popup --- */
+function hideBingoPopup(){
+  if(state.bingoPopupTimer){ clearTimeout(state.bingoPopupTimer); state.bingoPopupTimer = null; }
+  $("bingoPopup").classList.add("hidden");
+}
+
+function triggerLetterPopup(unlockedIndices){
+  if(!unlockedIndices || !unlockedIndices.length) return;
+  const lastIdx = unlockedIndices[unlockedIndices.length - 1];
+  const letters = unlockedIndices.map(i => BINGO_LETTERS[i]);
+
+  state.recentlyMarkedLetters = [...unlockedIndices];
+  if(state.letterGlowTimer) clearTimeout(state.letterGlowTimer);
+  state.letterGlowTimer = setTimeout(() => {
+    state.recentlyMarkedLetters = [];
+    renderBingoHeader();
+  }, 1600);
+
+  $("bingoPopupLetters").innerHTML = letters.map(l => `<div class="popup-ltr">${l}</div>`).join("");
+  if(letters.length === 1){
+    $("bingoPopupTitle").textContent = `BINGO! '${letters[0]}' MARKED ✓`;
+  } else {
+    $("bingoPopupTitle").textContent = `${letters.length} ROWS! '${letters.join(" • ")}' MARKED ✓`;
+  }
+  const left = REQUIRED_LINES - state.myBingoCount;
+  $("bingoPopupSub").textContent = left > 0
+    ? `Complete ${left} more row(s) to win Round ${state.round}!`
+    : `B-I-N-G-O Complete!`;
+
+  $("bingoPopup").classList.remove("hidden");
+  sfxLetter(lastIdx);
+  spawnConfettiBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 34);
+
+  if(state.bingoPopupTimer) clearTimeout(state.bingoPopupTimer);
+  state.bingoPopupTimer = setTimeout(() => {
+    hideBingoPopup();
+  }, 1850);
+}
+
+function shakePendingCells(pendingNums){
+  sfxLocked();
+  const preview = pendingNums.slice(0, 4).map(n => calledLabel(n, state.gameMode)).join(", ");
+  $("cardStatus").textContent = `⚠️ First tap the glowing number (${preview}) picked by your opponent!`;
+  $("cardStatus").style.color = "#ff8fa0";
+
+  const nodes = $("myCard").querySelectorAll(".cell.pending");
+  nodes.forEach(el => {
+    el.classList.remove("shake-warn");
+    void el.offsetWidth;
+    el.classList.add("shake-warn");
+    setTimeout(() => el.classList.remove("shake-warn"), 480);
+  });
 }
 
 /* --- Helpers --- */
@@ -687,6 +804,13 @@ function getCompletedLineIndices(card, marked){
   return done;
 }
 
+function getPendingForPlayer(card, marked, called){
+  if(!card || !card.length) return [];
+  const calledSet = new Set(called || []);
+  const markedSet = new Set(marked || []);
+  return card.filter(n => n !== 0 && calledSet.has(n) && !markedSet.has(n));
+}
+
 function calledLabel(n, mode){
   if(mode === "battle") return String(n);
   return COLUMNS[Math.floor((n-1)/15)] + "-" + n;
@@ -705,6 +829,9 @@ function clearTimers(){
   if(state.reconnectTimer){clearTimeout(state.reconnectTimer);state.reconnectTimer=null;}
   if(state.nextRoundHostTimer){clearTimeout(state.nextRoundHostTimer);state.nextRoundHostTimer=null;}
   if(state.countdownInterval){clearInterval(state.countdownInterval);state.countdownInterval=null;}
+  if(state.bingoPopupTimer){clearTimeout(state.bingoPopupTimer);state.bingoPopupTimer=null;}
+  if(state.letterGlowTimer){clearTimeout(state.letterGlowTimer);state.letterGlowTimer=null;}
+  if(state.pickAckTimer){clearTimeout(state.pickAckTimer);state.pickAckTimer=null;}
 }
 
 function destroyPeer(){
@@ -778,7 +905,7 @@ function updateLobby(){
   $("startBtn").textContent = state.host ? `START 11-ROUND MATCH (${connected} PLAYERS)` : "WAITING FOR HOST";
 }
 
-/* --- PeerJS Setup (preserved fixes) --- */
+/* --- PeerJS Setup --- */
 function createPeer(customId, onOpen, onError){
   destroyPeer();
   if(!window.Peer){
@@ -941,9 +1068,6 @@ function hostConnection(conn){
     else if(data.type === "markNumber"){
       processMarkNumber(conn.peer, Number(data.number));
     }
-    else if(data.type === "claimLetter"){
-      processClaimLetter(conn.peer, Number(data.index));
-    }
   });
 
   conn.on("error", err => console.warn("Host data channel error:", err));
@@ -1068,6 +1192,14 @@ function handleClientData(data){
     return;
   }
 
+  if(data.type === "mustMarkFirst"){
+    state.pickInFlight = false;
+    if(state.pickAckTimer){ clearTimeout(state.pickAckTimer); state.pickAckTimer = null; }
+    const pending = getPendingForPlayer(state.card, state.myMarked, state.called);
+    if(pending.length > 0) shakePendingCells(pending);
+    return;
+  }
+
   if(data.type === "welcome"){
     state.joined = true;
     clearTimers();
@@ -1085,10 +1217,14 @@ function handleClientData(data){
   }
 
   if(data.type === "state"){
+    state.pickInFlight = false;
+    if(state.pickAckTimer){ clearTimeout(state.pickAckTimer); state.pickAckTimer = null; }
+
     const newMatchOrRound = (data.matchSeq !== state.lastSeenMatchSeq) || (data.round !== state.lastSeenRound);
     const prevRoundOver = state.roundOver;
     const prevMatchFinished = state.matchFinished;
     const prevCalledLen = state.called.length;
+    const prevMyBingoCount = state.myBingoCount;
 
     state.gameMode = data.gameMode || state.gameMode;
     state.called = data.called || [];
@@ -1114,10 +1250,11 @@ function handleClientData(data){
         if(p.card && p.card.length) state.card = p.card;
         if(newMatchOrRound){
           state.myMarked = [...(p.marked || defaultMarked(state.gameMode))];
+          state.recentlyMarkedLetters = [];
           state.championModalDismissed = false;
+          hideBingoPopup();
           stopWinCelebration();
         } else {
-          // Union local optimistic marks (only valid called numbers or 0) with server marks
           const merged = new Set(p.marked || []);
           state.myMarked.forEach(m => { if(m === 0 || calledSet.has(m)) merged.add(m); });
           state.myMarked = [...merged];
@@ -1131,11 +1268,22 @@ function handleClientData(data){
       sfxPick();
     }
 
+    // Trigger automatic B-I-N-G-O popup when a new line is completed (lines 1..4)
+    if(!newMatchOrRound && !state.roundOver && !state.matchFinished && state.myBingoCount > prevMyBingoCount){
+      const newlyUnlocked = [];
+      for(let i = prevMyBingoCount; i < Math.min(REQUIRED_LINES, state.myBingoCount); i++){
+        newlyUnlocked.push(i);
+      }
+      triggerLetterPopup(newlyUnlocked);
+    }
+
     if(state.roundOver && !prevRoundOver && !state.matchFinished){
+      hideBingoPopup();
       sfxRoundWin();
       startWinCelebration(false);
     }
     if(state.matchFinished && !prevMatchFinished){
+      hideBingoPopup();
       sfxChampion();
       state.championModalDismissed = false;
       startWinCelebration(true);
@@ -1157,6 +1305,33 @@ function handleClientData(data){
   }
 }
 
+/* --- Auto-advance B-I-N-G-O Letters when rows finish --- */
+function checkAndAutoAdvanceBingo(player){
+  const doneLines = getCompletedLineIndices(player.card, player.marked);
+  const prevCount = player.bingoCount || 0;
+  const targetCount = Math.min(REQUIRED_LINES, doneLines.length);
+  if(targetCount <= prevCount) return { unlocked: [], won: false };
+
+  const unlocked = [];
+  for(let i = prevCount; i < targetCount; i++) unlocked.push(i);
+
+  const claimedSet = new Set(player.claimedLines || []);
+  doneLines.forEach(li => {
+    if(!claimedSet.has(li) && claimedSet.size < REQUIRED_LINES){
+      claimedSet.add(li);
+    }
+  });
+  player.claimedLines = [...claimedSet];
+  player.bingoCount = targetCount;
+
+  if(player.id === state.myId){
+    state.myBingoCount = player.bingoCount;
+    state.myClaimedLines = [...player.claimedLines];
+  }
+
+  return { unlocked, won: player.bingoCount >= REQUIRED_LINES };
+}
+
 /* --- Host Game Engine --- */
 function resetRoundState(){
   state.called = [];
@@ -1164,6 +1339,9 @@ function resetRoundState(){
   state.flashNum = null;
   state.roundOver = false;
   state.roundWinner = null;
+  state.recentlyMarkedLetters = [];
+  state.pickInFlight = false;
+  hideBingoPopup();
   if(state.flashTimer){ clearTimeout(state.flashTimer); state.flashTimer = null; }
   if(state.nextRoundHostTimer){ clearTimeout(state.nextRoundHostTimer); state.nextRoundHostTimer = null; }
   stopClientCountdown();
@@ -1239,18 +1417,39 @@ function processPickNumber(pickerId, n){
   const picker = state.players.get(pickerId);
   if(!picker) return;
 
+  // Enforce lock: Player MUST mark opponent's picked number(s) before picking a new one!
+  const pending = getPendingForPlayer(picker.card, picker.marked, state.called);
+  if(pending.length > 0){
+    if(pickerId === state.myId){
+      shakePendingCells(pending);
+    } else {
+      const conn = state.connections.get(pickerId);
+      send(conn, { type: "mustMarkFirst" });
+    }
+    return;
+  }
+
   state.called.push(n);
   state.lastPickedBy = pickerId;
   state.flashNum = n;
 
-  // ONLY mark for the picker — opponent MUST tap it themselves!
+  // Mark ONLY for the picker — opponent MUST tap it themselves!
   if(!picker.marked.includes(n)) picker.marked.push(n);
   if(pickerId === state.myId && !state.myMarked.includes(n)) state.myMarked.push(n);
+
+  const bingoRes = checkAndAutoAdvanceBingo(picker);
+  if(bingoRes.won){
+    handleRoundWin(picker);
+    return;
+  }
+  if(bingoRes.unlocked.length > 0 && pickerId === state.myId){
+    triggerLetterPopup(bingoRes.unlocked);
+  }
 
   if(state.flashTimer) clearTimeout(state.flashTimer);
   state.flashTimer = setTimeout(() => {
     state.flashNum = null;
-    if(state.host){ broadcast(snapshot()); renderGame(); }
+    if(state.host && state.started){ broadcast(snapshot()); renderGame(); }
   }, 1500);
 
   const pIds = [...state.players.keys()];
@@ -1276,10 +1475,9 @@ function drawNext(){
   if(state.flashTimer) clearTimeout(state.flashTimer);
   state.flashTimer = setTimeout(() => {
     state.flashNum = null;
-    if(state.host){ broadcast(snapshot()); renderGame(); }
+    if(state.host && state.started){ broadcast(snapshot()); renderGame(); }
   }, 1500);
 
-  // Classic mode: NO auto-mark! Every player (including host) taps manually.
   broadcast(snapshot());
   renderGame();
 }
@@ -1290,37 +1488,17 @@ function processMarkNumber(playerId, n){
   if(!p || !state.called.includes(n) || p.marked.includes(n)) return;
 
   p.marked.push(n);
-  if(playerId === state.myId){
-    if(!state.myMarked.includes(n)) state.myMarked.push(n);
-  }
-  broadcast(snapshot());
-  renderGame();
-}
-
-function processClaimLetter(playerId, idx){
-  if(!state.host || !state.started || state.roundOver || state.matchFinished) return;
-  const p = state.players.get(playerId);
-  if(!p) return;
-  if(idx !== p.bingoCount || p.bingoCount >= REQUIRED_LINES) return;
-
-  const doneLines = getCompletedLineIndices(p.card, p.marked);
-  if(doneLines.length <= p.bingoCount) return;
-
-  // Record a newly completed line to highlight on the card
-  const nextLine = doneLines.find(li => !p.claimedLines.includes(li));
-  if(nextLine !== undefined) p.claimedLines.push(nextLine);
-  p.bingoCount += 1;
-
-  if(playerId === state.myId){
-    state.myBingoCount = p.bingoCount;
-    state.myClaimedLines = [...p.claimedLines];
-    sfxLetter(idx);
+  if(playerId === state.myId && !state.myMarked.includes(n)){
+    state.myMarked.push(n);
   }
 
-  // Round win ONLY when all 5 letters B -> I -> N -> G -> O are completed!
-  if(p.bingoCount >= REQUIRED_LINES){
+  const bingoRes = checkAndAutoAdvanceBingo(p);
+  if(bingoRes.won){
     handleRoundWin(p);
     return;
+  }
+  if(bingoRes.unlocked.length > 0 && playerId === state.myId){
+    triggerLetterPopup(bingoRes.unlocked);
   }
 
   broadcast(snapshot());
@@ -1328,6 +1506,7 @@ function processClaimLetter(playerId, idx){
 }
 
 function handleRoundWin(winnerPlayer){
+  hideBingoPopup();
   state.roundOver = true;
   state.roundWinner = { id: winnerPlayer.id, name: winnerPlayer.name };
   winnerPlayer.roundWins = (winnerPlayer.roundWins || 0) + 1;
@@ -1396,7 +1575,7 @@ function onCellTap(n){
   const isCalled = state.called.includes(n);
   const isMarked = state.myMarked.includes(n);
 
-  // Case 1: Opponent-picked / drawn number awaiting manual mark
+  // Case 1: Tapping opponent's picked / drawn number to mark it
   if(isCalled && !isMarked){
     state.myMarked.push(n);
     sfxMark();
@@ -1409,12 +1588,23 @@ function onCellTap(n){
     return;
   }
 
-  // Case 2: Battle mode turn pick (uncalled number)
+  // Case 2: Battle mode uncalled number tap
   if(!isCalled && state.gameMode === "battle" && state.currentTurn === state.myId){
+    const pendingNums = getPendingForPlayer(state.card, state.myMarked, state.called);
+    // Block picking if opponent's number hasn't been tapped yet!
+    if(pendingNums.length > 0){
+      shakePendingCells(pendingNums);
+      return;
+    }
+    if(state.pickInFlight) return;
+
     sfxMark();
     if(state.host){
       processPickNumber(state.myId, n);
     } else {
+      state.pickInFlight = true;
+      if(state.pickAckTimer) clearTimeout(state.pickAckTimer);
+      state.pickAckTimer = setTimeout(() => { state.pickInFlight = false; }, 2000);
       state.myMarked.push(n);
       send(state.conn, {type: "pickNumber", number: n});
       renderGame();
@@ -1422,31 +1612,20 @@ function onCellTap(n){
   }
 }
 
-function onBingoLetterTap(idx){
-  ensureAudio();
-  if(!state.started || state.roundOver || state.matchFinished) return;
-  const completedCount = getCompletedLineIndices(state.card, state.myMarked).length;
-
-  if(idx !== state.myBingoCount){
-    if(idx > state.myBingoCount && completedCount > state.myBingoCount){
-      $("cardStatus").textContent = `👉 Tap '${BINGO_LETTERS[state.myBingoCount]}' first!`;
+/* --- Render --- */
+function renderBingoHeader(){
+  const letterEls = $("bingoHead").querySelectorAll(".bingo-letter");
+  letterEls.forEach((el, idx) => {
+    el.className = "bingo-letter";
+    if(idx < state.myBingoCount){
+      el.classList.add("claimed");
     }
-    return;
-  }
-  if(completedCount <= state.myBingoCount){
-    $("cardStatus").textContent = `Complete ${state.myBingoCount + 1} row(s) first to unlock '${BINGO_LETTERS[idx]}'!`;
-    return;
-  }
-
-  if(state.host){
-    processClaimLetter(state.myId, idx);
-  } else {
-    sfxLetter(idx);
-    send(state.conn, {type: "claimLetter", index: idx});
-  }
+    if(state.recentlyMarkedLetters.includes(idx)){
+      el.classList.add("just-marked");
+    }
+  });
 }
 
-/* --- Render --- */
 function renderStandings(containerEl){
   const sorted = [...state.players.values()].sort((a,b) => (b.roundWins || 0) - (a.roundWins || 0) || a.name.localeCompare(b.name));
   const topScore = sorted.length ? (sorted[0].roundWins || 0) : 0;
@@ -1469,7 +1648,7 @@ function renderGame(){
   $("roundBadge").textContent = `ROUND ${state.round} / ${TOTAL_ROUNDS}`;
   $("gameModeDisplay").textContent = state.gameMode === "battle" ? "⚔️ 1v1 BATTLE" : "🎲 CLASSIC 75";
 
-  // Players strip with live B-I-N-G-O letters & round wins
+  // Players strip
   $("gamePlayersList").innerHTML = "";
   for(const p of state.players.values()){
     const isTurn = state.gameMode === "battle" && state.currentTurn === p.id && !state.roundOver && !state.matchFinished;
@@ -1488,33 +1667,32 @@ function renderGame(){
   const currentCard = state.card || [];
   const calledSet = new Set(state.called);
   const markedSet = new Set(state.myMarked || []);
-  const pendingNums = currentCard.filter(n => n !== 0 && calledSet.has(n) && !markedSet.has(n));
+  const pendingNums = getPendingForPlayer(currentCard, state.myMarked, state.called);
+  const hasPending = pendingNums.length > 0;
   const isMyTurn = state.gameMode === "battle" && state.currentTurn === state.myId && !state.roundOver && !state.matchFinished;
+  const canPickNew = isMyTurn && !hasPending;
   const completedLines = getCompletedLineIndices(currentCard, state.myMarked);
 
-  // Cells belonging to already-claimed B-I-N-G-O lines
   const claimedCells = new Set();
   (state.myClaimedLines || []).forEach(li => {
     if(ALL_LINES[li]) ALL_LINES[li].forEach(ci => claimedCells.add(ci));
   });
 
-  // Turn banner
+  // Turn Banner
   const turnBanner = $("turnBanner");
   if(!state.roundOver && !state.matchFinished){
     turnBanner.classList.remove("hidden");
     const allBattleDone = state.gameMode === "battle" && state.called.length >= 25;
-    if(pendingNums.length > 0){
+    if(hasPending){
       const preview = pendingNums.slice(0, 4).map(n => calledLabel(n, state.gameMode)).join(", ") + (pendingNums.length > 4 ? "…" : "");
       turnBanner.className = "turn-banner pending-alert";
-      if(state.gameMode === "battle" && isMyTurn && !allBattleDone){
-        turnBanner.textContent = `✨ Tap glowing ${preview} to mark • Then pick your new number!`;
-      } else {
-        turnBanner.textContent = `✨ Tap glowing ${preview} on your card to mark it!`;
-      }
+      turnBanner.textContent = state.gameMode === "battle"
+        ? `🔒 Tap opponent's glowing ${preview} first to unlock your pick!`
+        : `✨ Tap glowing ${preview} on your card to mark it!`;
     } else if(state.gameMode === "battle"){
       if(allBattleDone){
         turnBanner.className = "turn-banner my-turn";
-        turnBanner.textContent = "🔥 All 25 numbers called! Tap your B-I-N-G-O letters to win!";
+        turnBanner.textContent = "All 25 numbers called!";
       } else if(isMyTurn){
         turnBanner.className = "turn-banner my-turn";
         turnBanner.textContent = "👉 YOUR TURN! Tap an unmarked number on your card.";
@@ -1533,31 +1711,10 @@ function renderGame(){
     turnBanner.classList.add("hidden");
   }
 
-  // B-I-N-G-O Header buttons
-  const canClaimNext = !state.roundOver && !state.matchFinished && completedLines.length > state.myBingoCount && state.myBingoCount < REQUIRED_LINES;
-  const letterBtns = $("bingoHead").querySelectorAll(".bingo-letter");
-  letterBtns.forEach((btn, idx) => {
-    btn.className = "bingo-letter";
-    if(idx < state.myBingoCount){
-      btn.classList.add("claimed");
-    } else if(canClaimNext && idx === state.myBingoCount){
-      btn.classList.add("ready");
-    }
-  });
+  // B-I-N-G-O Header
+  renderBingoHeader();
 
-  // Prominent prompt when a row is complete waiting for B/I/N/G/O tap
-  const alertEl = $("letterAlert");
-  if(canClaimNext){
-    const nextLtr = BINGO_LETTERS[state.myBingoCount];
-    alertEl.classList.remove("hidden");
-    alertEl.textContent = state.myBingoCount === 4
-      ? `🏆 5th line complete! Tap '${nextLtr}' to WIN Round ${state.round}!`
-      : `🎉 Line complete! Tap '${nextLtr}' above to highlight it!`;
-  } else {
-    alertEl.classList.add("hidden");
-  }
-
-  // Card grid
+  // Card Grid
   $("myCard").innerHTML = "";
   const latestNum = state.called.length ? state.called[state.called.length - 1] : null;
   currentCard.forEach((n, cellIdx) => {
@@ -1566,14 +1723,16 @@ function renderGame(){
     const isFree = n === 0;
     const isMarked = isFree || markedSet.has(n);
     const isPending = !isFree && calledSet.has(n) && !isMarked;
+    const isLocked = !isMarked && !isPending && isMyTurn && hasPending;
 
     let classes = "cell";
     if(isMarked) classes += " marked";
     if(isFree) classes += " free";
     if(isMarked && claimedCells.has(cellIdx)) classes += " line-claimed";
     if(isPending) classes += " pending";
+    if(isLocked) classes += " locked";
     if(isMarked && n === latestNum && state.flashNum === n) classes += " just-picked";
-    if(!isMarked && !isPending && isMyTurn && !state.roundOver && !state.matchFinished) classes += " clickable";
+    if(!isMarked && !isPending && canPickNew) classes += " clickable";
 
     el.className = classes;
     el.innerHTML = isFree ? "FREE" : `${n}<span class="pending-tag">TAP</span>`;
@@ -1599,23 +1758,22 @@ function renderGame(){
   $("roundState").textContent = state.matchFinished ? "FINAL" : state.roundOver ? "WIN" : "LIVE";
 
   if(state.gameMode === "battle"){
-    $("cardSubText").textContent = "Opponent's picks only glow — tap them yourself to mark! Then tap B → I → N → G → O.";
+    $("cardSubText").textContent = "Tap opponent's glowing number first before picking yours. Rows auto-mark B-I-N-G-O!";
     $("drawBtn").classList.add("hidden");
-    $("drawStatus").textContent = state.matchFinished ? "All 11 rounds complete!" : state.roundOver ? `Round ${state.round} finished!` : "Players pick numbers turn-by-turn.";
+    $("drawStatus").textContent = state.matchFinished ? "All 11 rounds complete!" : state.roundOver ? `Round ${state.round} finished!` : "Mark opponent's pick, then choose yours.";
   } else {
-    $("cardSubText").textContent = "Drawn numbers glow amber — tap them yourself to mark! Then tap B → I → N → G → O.";
+    $("cardSubText").textContent = "Drawn numbers glow amber — tap to mark. Completed rows auto-mark B-I-N-G-O!";
     $("drawBtn").classList.remove("hidden");
     $("drawStatus").textContent = state.matchFinished ? "All 11 rounds complete!" : state.roundOver ? `Round ${state.round} finished!` : state.host ? "Tap to draw next number." : "Waiting for host to draw...";
     $("drawBtn").disabled = !state.host || state.roundOver || state.matchFinished || state.called.length >= 75;
     $("drawBtn").textContent = state.roundOver || state.matchFinished ? "ROUND ENDED" : "DRAW NEXT NUMBER";
   }
 
-  // Helper status line below card
-  if(canClaimNext){
-    $("cardStatus").textContent = `👆 Tap '${BINGO_LETTERS[state.myBingoCount]}' at the top to claim your line!`;
-    $("cardStatus").style.color = "var(--gold)";
-  } else if(pendingNums.length > 0 && !state.roundOver && !state.matchFinished){
-    $("cardStatus").textContent = `${pendingNums.length} number(s) waiting — tap the glowing yellow tile(s)!`;
+  // Helper status text
+  if(hasPending && !state.roundOver && !state.matchFinished){
+    $("cardStatus").textContent = state.gameMode === "battle"
+      ? `🔒 Locked! Tap the glowing yellow tile first to unlock your pick.`
+      : `${pendingNums.length} number(s) waiting — tap the glowing yellow tile(s)!`;
     $("cardStatus").style.color = "#ffdf82";
   } else if(state.roundOver && !state.matchFinished){
     $("cardStatus").textContent = `Round ${state.round} won by ${state.roundWinner ? state.roundWinner.name : "—"}!`;
@@ -1624,7 +1782,7 @@ function renderGame(){
     const left = REQUIRED_LINES - state.myBingoCount;
     $("cardStatus").textContent = state.matchFinished
       ? "Match completed! Check the champion scoreboard."
-      : `Complete ${left} more line(s) & tap B-I-N-G-O in order to win Round ${state.round}.`;
+      : `Complete ${left} more row(s) — B-I-N-G-O marks automatically!`;
     $("cardStatus").style.color = "var(--muted)";
   }
 
@@ -1679,6 +1837,7 @@ function renderGame(){
 
 function leaveRoom(){
   state.intentionalLeave = true;
+  hideBingoPopup();
   stopWinCelebration();
   destroyPeer();
   location.reload();
@@ -1697,9 +1856,7 @@ $("soundBtn").addEventListener("click", () => {
   if(state.soundEnabled) sfxMark();
 });
 
-$("bingoHead").querySelectorAll(".bingo-letter").forEach((btn, idx) => {
-  btn.addEventListener("click", () => onBingoLetterTap(idx));
-});
+$("bingoPopup").addEventListener("click", hideBingoPopup);
 
 $("createBtn").addEventListener("click", () => setupHost(0));
 $("joinBtn").addEventListener("click", setupJoin);
